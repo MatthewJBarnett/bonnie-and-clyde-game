@@ -34,6 +34,11 @@ class BCCORE_API FBCPreparing
 {
 public:
 	static FBCShowOnce& OnShow();
+	/**
+	 * Every frame, while somebody plays. True from the moment in which the sky or the ground has lost its shaders, which it had, until they are made again: the engine draws grey squares
+	 * meanwhile. Nothing in the game should do that; it is the net below. Never for longer than two minutes, and never in the app, where all shaders are in the package.
+	 */
+	static bool IsPictureLost();
 	/** Every frame. True when it is done. */
 	bool Step(APlayerController& Player);
 	/** Gives the camera back. */

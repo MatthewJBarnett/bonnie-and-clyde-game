@@ -20,7 +20,7 @@ Written, not compiled. The C++ passed a syntax check against hand-made stand-ins
 - **Music**: the prototype's score, all ours except "Amazing Grace" (1829), played offline by a sampler of modelled period instruments. `chase`, `shootout` and `tension` exist twice, held back and all out, the same bars; the game fades between them by heat and gunfire.
 - **Radio**: three fictional stations, scripts in `radio.mjs`, spoken by the ElevenLabs recordings in `assets-src/audio/recordings`, made by contributor 2 (terms and an open licence question: `docs/ASSETS.md`). A line without a recording is spoken by our own formant synthesiser, a machine voice. A file `recordings/<name>.wav` (48 kHz, 16 bit) replaces the sound of that name, whatever it is, as it stands: give it its final level. **After changing a script in `radio.mjs`, its recording and caption no longer match.**
 - **Programmes**: six stations with 156 texts from `radio.json` (`BCRadioProgramme`). The server chooses what follows, by date, hour, weekday, weather and finished missions, and replicates only names and start times (`OnAir`), so everybody hears the same second. In between: music, the old recordings, and what the crew did. Weak stations hiss far from their mast. Texts without recordings are murmured with subtitles.
-- **Dialogue of the story**: all lines are recorded, see "Recorded story" below. Side jobs, barks and shops are still murmured, syllable by syllable, at the length of the words. Turn murmur off with `bMurmur`.
+- **Dialogue of the story**: all lines are recorded, see "Recorded story" below. Whoever has no recording for a line does not say it; nobody murmurs any more.
 
 ## How it works in the game
 `UBCAudioSubsystem` exists only on machines with a player. It listens to the FX events (`CombatFX CharacterFX VehicleFX InteractionFX MissionFX Weather Train`), reads vehicle readouts, weather, buildings, map, law, missions and crew, and sends nothing. Settings `audio.*` of the interface module are read twice a second. `audio.mono` places every source straight ahead.
@@ -48,7 +48,7 @@ Written 31 December 2026, not compiled, not heard in the game.
 3. Step `audio` of `build_all.py` imports them to `/Game/Generated/Audio/Voices`, streamed, quality 55: an estimated 35 to 45 MB in the app. They are not in the bank. A mission loads the heads of its own lines in the background when it starts and lets go when it is over.
 4. **After any change to the text of the story: `node assets-src/audio/voices-check.mjs`.** It names the lines whose recording no longer fits. A scene with one such line murmurs as a whole.
 
-**All or nothing.** The server decides for each scene, and for each group of lines outside of scenes: all recorded, or all murmured. A murmur between two real voices sounds like a fault; a scene without voices sounds like the rest of the game. While a recorded line is heard, and during a whole recorded scene, bystanders do not murmur; their words can still be read.
+**Line by line.** The server gives each line the length of its recording. A line without one is only written: no sound, no moving mouth. `tools/voice-check.mjs --must` fails when a line of the small game has none.
 
 **Time.** `ABCMissionRun` takes the length from `BCVoiceLines::Find`, so subtitles, shots, answers and the end of a scene follow the recording, also on a server without sound. Lines wait for each other in one queue. A scene or conversation that begins lets the sentence of the moment end first (at most 8 s, 3 s before a jump to another place). Skipping sends an empty line and stops the voice within 0.06 s. With friends each line is announced 0.15 s ahead with its start in server time; who hears of it late, or joins, starts in the middle.
 
@@ -64,7 +64,7 @@ Written 31 December 2026, not compiled, not heard in the game.
 - The only request is `ServerNextStation` on `UBCAudioPlayerComponent`: the server checks that the player is seated in front in a car with a radio, four turns a second at most.
 - The mission's music is read from `IBCMissionsInterface::GetMissionView`, so joining midway works.
 - Bandwidth: nothing while nothing changes, about 40 bytes per change per player. Below 0.05 KB/s on average.
-- Strays and murmur differ between machines; nothing depends on them.
+- Strays differ between machines; nothing depends on them.
 
 **Voice chat**: `BCOnline` carries it. This module works out for each friend how loud they are here (full to 4 m, gone at 45 m, walls 45% down, same car always full, `ChatFloor` 0.35 for friends out of earshot) ten times a second. For that to have an effect **the class behind `UBCOnlineServiceBase` must also implement `IBCVoiceTransport`** (in `BCAudioInterface.h`); with EOS that is the per-player volume of the voice room. Until then only the crew's `bTalking` is used, for mouths and ducking. The key PushToTalk is bound by `BCUI`, which calls `UBCOnlineServiceBase::SetTalking`.
 

@@ -125,9 +125,9 @@ bool UBCCrewVoice::Say(APawn* Person, FName Event, float Chance)
 		return false;
 	}
 	const FString Line = BCBarks::PickCast(Person, Character->GetCastId(), Event);
-	if (Line.IsEmpty() || (!Needed.Contains(Event) && BCTestMap::IsTownGame(GetWorld()) && !BCVoiceLines::FindKind(Line, Character->GetCastId())))
+	if (Line.IsEmpty() || (BCTestMap::IsTownGame(GetWorld()) && !BCVoiceLines::FindKind(Line, Character->GetCastId()) && !BCVoiceLines::Find(Line, Character->GetCastId())))
 	{
-		// In the Grapevine game a remark that nobody needs is only made when it can be heard.
+		// In the Grapevine game only what can be heard is said.
 		return false;
 	}
 	if (Street->AskVoice(Person, Rank, Line, 1.2f + 0.055f * Line.Len()) < 0.f)

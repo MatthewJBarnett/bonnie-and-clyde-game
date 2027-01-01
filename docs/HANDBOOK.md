@@ -76,7 +76,7 @@ If the game closes by itself, start it again. It asks what you did just before.
 ## Not finished yet
 - **Two computers together** have not been tried by anybody, at home or from two houses.
 - **The big story** with Bonnie and Clyde is not part of this evening. This is one town and a part of Dallas.
-- **Voices:** some people only murmur. You can read what they say.
+- **Voices:** whoever has no recorded voice for something does not say it. Nobody murmurs.
 - **Looks:** some people, cars and houses are still plain, and the picture may stutter in busy streets.
 - **Balance:** the police may be too hard or too easy, and things may cost too much or too little. Tell us.
 - **Saved games** from tonight may not open in a later version.

@@ -20,7 +20,7 @@ namespace BCSoundCheck
 
 /**
  * Goes through the small game of Grapevine as a new player would, for the first hour after a build: Scripts/check_next.sh starts it with
- *   -BCCheck=start,title,newgame,intro,opening,walk,shoot,drive,runover,fences,moves,shop,rob,fear,job2,arrest,cell,shot,hud,save,load,keys
+ *   -BCCheck=start,title,newgame,intro,opening,scenes,walk,shoot,drive,runover,fences,moves,shop,rob,fear,job2,arrest,cell,shot,hud,save,load,keys
  * Not an automation test: those leave out the opening and the marshal. Every step can begin from any state, so after a crash the script starts the program again with
  * the steps that are left. It writes to Saved/CheckNext: steps.txt ("begin walk", "yes walk: ...", "NO walk: ...", "finished"), and one picture for each step.
  */
@@ -47,6 +47,10 @@ private:
 	EResult Intro();
 	/** "The fake deputies" from Opal Reeves to the pay, with the keys, and once more by somebody who shoots first. */
 	EResult JobTwo();
+	/** Every scene and talk of the jobs of Grapevine, whole, skipped at the start, skipped in the middle and with somebody in it shot before. The town and the sky must never go. BCNextCheckScenes.cpp */
+	EResult Scenes();
+	/** Where those stood with whom one talks: a job each. */
+	FVector SceneSpot[3] = { FVector::ZeroVector, FVector::ZeroVector, FVector::ZeroVector };
 	/** A gun in the store with customers in it: who raises the hands when, who speaks when, and is the drawer empty at the end. */
 	EResult Fear();
 	/** Goes up to one after the other and shoots until all of them have had enough. True when it is so. */

@@ -134,7 +134,8 @@ void ABCMissionRun::ApplySetup(bool bResuming)
 	if (bOwnsWorld && !Setup.Weather.IsNone())
 	{
 		Weather = Setup.Weather;
-		ApplyWeather(true);
+		// At once means that the screen goes dark for two seconds (ABCEnvironmentRig::WaitForBlack). In Grapevine a job begins with somebody who speaks, and that is no moment for it.
+		ApplyWeather(bResuming || Setup.Teleport.IsSet() || !BCTestMap::IsTownGame(GetWorld()));
 	}
 	if (Setup.Heat >= 0.f && !bResuming)
 	{
@@ -2851,19 +2852,14 @@ void ABCMissionRun::LockViewers(bool bOn)
 
 // ---------------------------------------------------------------- speech
 
-/** Voices for all of a scene or for none of it: a murmur between two real voices is stranger than a scene that only murmurs. */
+/** What has a recording is heard; the rest is only written, without a sound and without a moving mouth. tools/voice-check.mjs --must fails when a line of the small game has none. */
 static void BCMarkVoiced(TArray<TArray<FBCLineDef>>& Parts)
 {
-	bool bAll = true;
-	for (const TArray<FBCLineDef>& Part : Parts)
-	{
-		bAll &= !Part.ContainsByPredicate([](const FBCLineDef& Line) { return !BCVoiceLines::Find(Line.Text, Line.Speaker); });
-	}
 	for (TArray<FBCLineDef>& Part : Parts)
 	{
 		for (FBCLineDef& Line : Part)
 		{
-			Line.bVoiced = bAll;
+			Line.bVoiced = BCVoiceLines::Find(Line.Text, Line.Speaker) != nullptr;
 		}
 	}
 }
@@ -3056,7 +3052,7 @@ void ABCMissionRun::Speak(const FBCLineDef& Line)
 			}
 		}
 		bGesturing = false;
-		if (!bBusy && BCMissionWorld::IsAble(Speaker) && !BCMissionWorld::VehicleOf(Speaker))
+		if (!bBusy && Line.bVoiced && BCMissionWorld::IsAble(Speaker) && !BCMissionWorld::VehicleOf(Speaker))
 		{
 			Gesture(Speaker, TEXT("talk"), bScene ? nullptr : Listener);
 			bGesturing = true;

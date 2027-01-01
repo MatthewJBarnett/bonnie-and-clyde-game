@@ -252,11 +252,12 @@ namespace
 				Fitting = ShortFitting;
 				Said = ShortSaid;
 			}
-			if (const ABCNPCCharacter* Speaker = Cast<ABCNPCCharacter>(Person))
+			const ABCNPCCharacter* Speaker = Cast<ABCNPCCharacter>(Person);
 			{
-				// What has a recording comes before what is only murmured (tools/voice-check.mjs). Small talk without a voice is left out.
-				const FName Kind = Speaker->GetVoiceKind();
-				const auto HasVoice = [Kind](const FString& Text) { return BCVoiceLines::FindKind(Text, Kind) != nullptr; };
+				// What has a recording comes before what nobody would hear (tools/voice-check.mjs). Small talk without a voice is left out.
+				// One of the ten speaks as themselves.
+				const FName Kind = Speaker ? Speaker->GetVoiceKind() : Role;
+				const auto HasVoice = [Kind](const FString& Text) { return BCVoiceLines::FindKind(Text, Kind) != nullptr || BCVoiceLines::Find(Text, Kind) != nullptr; };
 				const TArray<FString> HeardFitting = Fitting.FilterByPredicate(HasVoice);
 				const TArray<FString> HeardSaid = Said.FilterByPredicate(HasVoice);
 				if (HeardFitting.Num() + HeardSaid.Num() > 0 || (Rest == ERest::Chat && !bAnswer))

@@ -3,6 +3,7 @@
 //   node tools/voice-check.mjs --all       every line without a voice, with its number of characters
 //   node tools/voice-check.mjs --record    the shortest list to record: one policeman or deputy for each line of the police (they lend each other their voices), a man and a woman for the street
 //   node tools/voice-check.mjs --files     recordings that this game needs, that voices.json knows and that are not in the art (art.json, "voices"): there the mouth moves and nothing is heard
+//   node tools/voice-check.mjs --must      fails when a line of a scene, a talk or a job has no recording, or when people of one kind have nothing at all to say at a moment that needs a voice. Nobody murmurs any more
 //   node tools/voice-check.mjs --art REV   as if the art were the branch at REV; several with commas, @file is a list of names
 // Reads names only (git ls-tree); no person or machine has listened here.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
@@ -12,7 +13,9 @@ const ROOT = path.resolve(import.meta.dirname, '..'), BC = path.join(ROOT, 'unre
 const arg = process.argv.slice(2), rev = arg.includes('--art') ? arg[arg.indexOf('--art') + 1] : JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/unreal/art.json'))).branches.voices;
 const known = new Map(read('voices').map(v => [v.id, v]));
 const names = r => r.startsWith('@') ? fs.readFileSync(r.slice(1), 'utf8') : execFileSync('git', ['ls-tree', '-r', '--name-only', r], { cwd: ROOT, maxBuffer: 1 << 26 }).toString();
-const art = new Set(String(rev).split(',').map(names).join('\n').split('\n').filter(f => f.endsWith('.wav')).map(f => path.basename(f, '.wav')));
+const fetched = String(rev).split(',').every(r => { try { names(r); return true } catch { return false } });
+if (!fetched && !arg.includes('--must')) throw Error(`the art ${rev} is not here: git fetch origin art-voices`);
+const art = !fetched ? new Set(known.keys()) : new Set(String(rev).split(',').map(names).join('\n').split('\n').filter(f => f.endsWith('.wav')).map(f => path.basename(f, '.wav')));
 
 // ---- the rules of the game
 const slug = who => personOf(who);
@@ -61,13 +64,27 @@ const all = [...seen.values()]; for (const o of all) o.state = !o.voice ? 'none'
 const voiced = new Set(all.filter(o => o.moment && o.voice).map(o => o.moment + '|' + o.who)), CHAT = /^\w+ (idle|drive_idle|greet|greet_night|greet_warm|greet_cold|gossip|browse|arrive|night|preach|vendor|beg|cheer|rain|storm|cold|heat|fog|dust)$/, NEEDED = /^\w+ (down|revived|hurt|recognised|combat|cover|follow|hold|heat)$/;
 for (const o of all) if (o.moment && o.state === 'none' && (voiced.has(o.moment + '|' + o.who) || (o.where === 'remarks of the ten' ? !NEEDED.test(o.moment) : CHAT.test(o.moment)))) o.state = 'not said';
 if (arg.includes('--files')) { for (const f of [...new Set([...all.filter(o => o.state === 'file missing').map(o => o.voice.id), ...[...needed].filter(i => !art.has(i))].map(i => i + '.wav'))].sort()) console.log(f); process.exit(0) }
+if (arg.includes('--must')) {
+  const jobs = ['first scene', 'bank job', 'jobs in Dallas', 'meetings'], todo = [], bad = all.filter(o => jobs.includes(o.where) && o.state !== 'heard').map(o => `${o.where}, ${o.who}, ${o.text.length}: ${o.text}`);
+  // Everybody near must be able to say something at these moments, in the voice of their own kind or one that is alike.
+  const MUST = { civilian: 'greet greet_night scared_gun flee cower gawk nearmiss plead robbed bump horn bye', clerk: 'greet sale plead robbed', police: 'challenge spotted lost search', clyde: 'down revived hurt combat cover follow hold recognised' };
+  const KINDS = { civilian: ['man', 'woman', 'young_man', 'young_woman', 'old_man', 'old_woman', 'farmer', 'worker', 'country_woman'], clerk: ['man', 'woman'], police: ['policeman', 'deputy'] };
+  for (const [role, events] of Object.entries(MUST)) for (const who of role === 'clyde' ? CAST : [role]) for (const event of events.split(' ')) {
+    const L = read('dialogue_barks').filter(e => e.role === who && e.event === event).flatMap(e => e.lines).filter((t, i, every) => short(t) || !every.some(short));
+    for (const kind of role === 'clyde' ? [who] : KINDS[role]) if (!L.some(t => { const v = role === 'clyde' ? known.get(lineId(t, who)) || story(t, who) : street(t, kind); return v && art.has(v.id) })) (role === 'clyde' ? todo : bad).push(`${who} ${event}, ${kind}: nothing that can be heard`);
+  }
+  // What the ten call when they lie wounded stands in the code. No failure yet: they are silent until it is recorded.
+  for (const m of fs.readFileSync(path.join(BC, 'Source/BCCharacter/Private/BCCharacterDowned.cpp'), 'utf8').matchAll(/(?:HelpLines|PointLines)\[\] = \{([^;]*)\}/g)) for (const t of m[1].matchAll(/TEXT\("([^"]*)"\)/g)) for (const who of CAST) if (!story(t[1], who)) todo.push(`${lineId(t[1], who)}.wav  ${who}, ${t[1].length}: ${t[1]}`);
+  for (const b of todo) console.log('to record  ' + b);
+  for (const b of bad) console.log('NO  ' + b);
+  console.log(`${all.filter(o => jobs.includes(o.where)).length} lines of scenes, talks and jobs; ${bad.length} times nothing is heard, ${todo.length} things to record for the ten${fetched ? '' : '. The files themselves were not looked at: the art of the voices is not fetched'}`); process.exit(bad.length ? 1 : 0) }
 if (arg.includes('--record')) {
   const want = new Map(); for (const o of all) if (o.state === 'none') { const who = o.where === 'police' && /policeman|deputy|man/.test(o.who) ? 'deputy' : o.who, k = who + '|' + o.text; if (!want.has(k) || want.get(k).often < o.often) want.set(k, { ...o, who }) }
   const L = [...want.values()].sort((a, b) => b.often - a.often || a.where.localeCompare(b.where)), sum = {}; for (const o of L) { const q = sum[o.where] ||= [0, 0]; q[0]++; q[1] += o.text.length }
   for (const o of L) console.log(`${lineId(o.text, o.who)}.wav  ${o.where}, ${o.who}, ${o.text.length}: ${o.text}`);
   for (const [w, [n, c]] of Object.entries(sum)) console.log(`${w}: ${n} recordings, ${c} characters`); console.log(`together: ${L.length} recordings, ${L.reduce((n, o) => n + o.text.length, 0)} characters`); process.exit(0) }
 console.log(`Art: voices ${String(rev).slice(0, 8)}, ${art.size} files; voices.json knows ${known.size}. In voices.json but not in the art: ${[...known.keys()].filter(i => !art.has(i)).length}. In the art but not in voices.json: ${[...art].filter(i => !known.has(i)).length}.\n`);
-console.log('| Where | Lines and speakers | Heard | File missing in the art | No recording, only written and murmured | Characters of these | No recording, therefore not said |\n|---|---|---|---|---|---|---|');
+console.log('| Where | Lines and speakers | Heard | File missing in the art | No recording, therefore silent | Characters of these | No recording, therefore not said |\n|---|---|---|---|---|---|---|');
 for (const where of [...new Set(all.map(o => o.where))]) { const L = all.filter(o => o.where === where), n = s => L.filter(o => o.state === s).length; console.log(`| ${where} | ${L.length} | ${n('heard')} | ${n('file missing')} | ${n('none')} | ${L.filter(o => o.state === 'none').reduce((t, o) => t + o.text.length, 0)} | ${n('not said')} |`) }
 const gone = all.filter(o => o.state === 'none' || o.state === 'file missing').sort((a, b) => b.often - a.often || a.where.localeCompare(b.where) || a.text.localeCompare(b.text));
 console.log(`\n${gone.length} are not heard. Most heard first:`);

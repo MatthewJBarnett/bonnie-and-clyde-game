@@ -79,7 +79,7 @@ for (const l of side.missions.flatMap(m => m.lines)) if (!known.has(l.file.slice
 const FIFTH = path.join(here, 'recordings/fifth_lines.json'), fifth = fs.existsSync(FIFTH) ? JSON.parse(fs.readFileSync(FIFTH)) : { missions: [] };
 for (const l of fifth.missions.flatMap(m => m.lines)) if (!known.has(l.file.slice(0, -4))) { known.set(l.file.slice(0, -4), l); if (!fifth.released || l.kind) street.add(l.file.slice(0, -4)); }
 // Cries when a car is taken or somebody is robbed, and what the first player did not hear.
-for (const name of ['cries_lines.json', 'fill_lines.json'].map(n => path.join(here, 'recordings', n)).filter(fs.existsSync)) for (const l of JSON.parse(fs.readFileSync(name)).lines) if (!known.has(l.file.slice(0, -4))) { known.set(l.file.slice(0, -4), l); street.add(l.file.slice(0, -4)); }
+for (const name of ['cries_lines.json', 'fill_lines.json', 'down_lines.json'].map(n => path.join(here, 'recordings', n)).filter(fs.existsSync)) for (const l of JSON.parse(fs.readFileSync(name)).lines) if (!known.has(l.file.slice(0, -4))) { known.set(l.file.slice(0, -4), l); street.add(l.file.slice(0, -4)); }
 // Without a single take only the table of the game is brought up to date.
 const TAKES = fs.existsSync(IN) && fs.readdirSync(IN).some(f => /^vo_.*\.wav$/.test(f));
 if (TAKES) fs.mkdirSync(OUT, { recursive: true });

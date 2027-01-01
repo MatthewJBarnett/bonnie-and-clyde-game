@@ -85,7 +85,16 @@ fi
 # The complete game from before the last update, which "Update and Play.command" puts aside. It counts only with the Unreal it was made with.
 OLD="$PWD/Saved/Old game"
 old_game() { [ -f "$OLD/BonnieClyde.uproject" ] && [ "$(cat "$OLD/engine" 2>/dev/null)" = "$(grep -E '"(MajorVersion|MinorVersion|PatchVersion)"' "$UE_ROOT/Engine/Build/Build.version" 2>/dev/null | tr -cd '0-9\n' | paste -sd . -)" ]; }
+# Asks before the game from before the update is started: nobody is to take it for the newest one.
+ask_old() {
+	local answer
+	while read -r -t 1 answer; do :; done
+	echo "$1 To play the OLDER version instead, press Return. Otherwise close this window."
+	read -r answer
+}
 start() { # project, log
+	# What happened the last time stays: after a crash the next start must not take its report away. The five newest.
+	if [ -s "$2" ]; then mv -f "$2" "${2%.log}_before_$(date +%Y%m%d_%H%M%S).log"; ls -t "${2%.log}"_before_*.log | tail -n +6 | while IFS= read -r one; do rm -f "$one"; done; fi
 	rm -f "$2"; BEGAN=$(date +%s)
 	# The whole screen, as in the app: letters are sharp then. WINDOW=1 for a window, in pixels of the screen.
 	"$EDITOR" "$1" -game ${WINDOW:+-windowed -ResX=2880 -ResY=1620} -BCAppSaves -SaveToUserDir ${INCOMPLETE:+-BCIncomplete} -abslog="$2" >/dev/null 2>&1
@@ -118,7 +127,8 @@ while :; do
 	fi
 	[ -n "$LACK" ] || break
 	if old_game; then
-		echo; echo "The newest version is not complete: $(in_words "$LACK") missing. I start the one from before. To finish the newest one, double-click Update and Play.command."
+		echo; echo "The newest version is not complete: $(in_words "$LACK") missing. To finish it, double-click Update and Play.command."
+		ask_old "" || exit 1
 		start "$OLD/BonnieClyde.uproject" "$PWD/Saved/Logs/play_old.log"
 		echo; echo "The game has ended."; exit 0
 	fi
@@ -137,12 +147,12 @@ echo $$ > Saved/play_first
 echo; echo "Starting the game. The first time takes a few minutes: the game prepares the town and shows how long it still needs. If something is wrong while you play, press fn and F9: a report then lies on your desktop, in the folder Grapevine notes."
 start "$PWD/BonnieClyde.uproject" "$PWD/Saved/Logs/play.log"
 echo; echo "The game has ended."
-grep -E 'Fatal error|Assertion failed|Unhandled Exception' Saved/Logs/play.log 2>/dev/null | head -5
-# A new version that falls over at the start: the one from before instead.
-if [ $(($(date +%s) - BEGAN)) -lt 300 ] && old_game && { [ ! -s Saved/Logs/play.log ] || grep -qE 'Fatal error|Assertion failed|Unhandled Exception' Saved/Logs/play.log; }; then
-	echo; echo "The newest version stopped right after its start, so I start the one from before."
-	start "$OLD/BonnieClyde.uproject" "$PWD/Saved/Logs/play_old.log"
-	command -v pbcopy >/dev/null && tail -n 60 Saved/Logs/play.log 2>/dev/null | pbcopy
-	echo; echo "Please go to the chat with Claude and press Command + V, so that the newest version can be mended."
+CRASH='Fatal error|Assertion failed|Unhandled Exception|Critical error'
+if [ ! -s Saved/Logs/play.log ] || grep -qE "$CRASH" Saved/Logs/play.log; then
+	# The report: what went wrong, and the last lines before it.
+	command -v pbcopy >/dev/null && { grep -E "$CRASH|out of memory|Picture:" Saved/Logs/play.log 2>/dev/null | head -n 20; echo ...; tail -n 150 Saved/Logs/play.log 2>/dev/null; } | pbcopy
+	echo; echo "The game stopped because of a fault. Please go to the chat with Claude and press Command + V: that is the report. To play on, double-click Play Grapevine.command again."
+	# A new version that falls over at the start.
+	if [ $(($(date +%s) - BEGAN)) -lt 300 ] && old_game && ask_old "The version from before the update is still here."; then start "$OLD/BonnieClyde.uproject" "$PWD/Saved/Logs/play_old.log"; fi
 fi
 exit 0

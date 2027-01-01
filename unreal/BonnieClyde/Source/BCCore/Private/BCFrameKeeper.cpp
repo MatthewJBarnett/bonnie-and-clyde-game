@@ -412,6 +412,7 @@ namespace BCFrameKeeper
 			State.bPending = false;
 			// From here on it is judged whether the step was right.
 			State.LastChange = Now;
+			UE_LOG(LogBC, Log, TEXT("Graphics: changed now, %s: %s"), bUnseen ? TEXT("unseen") : TEXT("waited long enough"), *Describe());
 			Apply();
 			Forget(Now);
 			return true;

@@ -1252,6 +1252,7 @@ FString UBCUISubsystem::DescribeHud() const
 	if (!GetPerson()) { Why.Add(TEXT("no body")); }
 	if (!bTitleDone) { Why.Add(TEXT("the first page is not over")); }
 	if (bPreparing) { Why.Add(TEXT("the town is being prepared")); }
+	if (bMending) { Why.Add(TEXT("the shaders of the town are made again")); }
 	if (bPhoto) { Why.Add(TEXT("photo mode")); }
 	if (Curtain > 0.f) { Why.Add(TEXT("the curtain is down")); }
 	if (Hud.Letterbox >= 0.5f) { Why.Add(TEXT("the bars of a scene")); }
@@ -1372,7 +1373,20 @@ bool UBCUISubsystem::IsBusy() const
 
 void UBCUISubsystem::UpdateCurtain(float DeltaTime)
 {
-	if (bPreparing)
+	const bool bLost = bTitleDone && !bPreparing && FBCPreparing::IsPictureLost();
+	if (bLost != bMending)
+	{
+		bMending = bLost;
+		if (bMending)
+		{
+			PickStill();
+		}
+		else
+		{
+			SetFade(0.f, 0.6f);
+		}
+	}
+	if (bPreparing || bMending)
 	{
 		Hud.Fade = 1.f;
 		SetFade(1.f, 0.f);
@@ -1519,7 +1533,7 @@ void UBCUISubsystem::WatchBlocks(float DeltaTime)
 		}
 	}
 	// The longest that anybody wants is 14 seconds, between two places of a story.
-	BlackFor = FadeTarget > 0.5f && Curtain <= 0.f && !bPreparing ? BlackFor + FMath::Min(DeltaTime, 0.1f) : 0.f;
+	BlackFor = FadeTarget > 0.5f && Curtain <= 0.f && !bPreparing && !bMending ? BlackFor + FMath::Min(DeltaTime, 0.1f) : 0.f;
 	if (BlackFor > 18.f)
 	{
 		UE_LOG(LogBC, Warning, TEXT("Stuck: the screen was black for 18 s and nobody ended it. Let go."));
@@ -1547,7 +1561,7 @@ void UBCUISubsystem::UpdatePause()
 	// An answer is counted by the world, so the world must move again as soon as it is given: "Try again" would otherwise wait for ever.
 	const EBCUIPage Top = GetPage();
 	const bool bMoves = Top == EBCUIPage::Choice ? !bChoice || !Choice.bStopsTheGame : Top == EBCUIPage::Result && Mission.bFailed && !Mission.bCanAnswer;
-	const bool bWant = bTitleDone && !Pages.IsEmpty() && !bMoves && GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f && IsAlone();
+	const bool bWant = bTitleDone && ((!Pages.IsEmpty() && !bMoves && GetSetting(TEXT("game.pause_alone"), 1.f) > 0.5f) || bMending) && IsAlone();
 	if (bWant != bPausedByUs)
 	{
 		bPausedByUs = bWant;

@@ -133,6 +133,4 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Music") bool bScore = false;
 	/** Seconds of quiet between two calm pieces, least and most. */
 	UPROPERTY(Config, EditAnywhere, Category = "Music") FVector2D MusicSilence = FVector2D(480.0, 900.0);
-	/** Murmur when there is no recording of a line. */
-	UPROPERTY(Config, EditAnywhere, Category = "Voices") bool bMurmur = true;
 };

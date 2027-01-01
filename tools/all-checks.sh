@@ -26,6 +26,7 @@ c_people() { node tools/people-check.mjs; }                 # one spelling, one 
 c_about() { node src/content/about/_check.mjs; }              # names of fonts, notice of the engine
 c_timeline() { node tools/timeline-check.mjs; }
 c_voices() { node assets-src/audio/voices-check.mjs; }
+c_heard() { node tools/voice-check.mjs --must; }               # every line of a scene, a talk and a job has a recording; nobody murmurs
 c_buildings() { python3 $BC/world_buildings_check.py; }
 c_pierce() {                                                  # what goes through what in Grapevine: real models at their places; LIMIT is what is known and harmless
 	local art="${BC_SOURCEART:-$PWD/$GAME/SourceArt}"; [ -x "${BLENDER_PY:-/opt/blender/bin/python}" ] || [ -x "${BLENDER_APP:-/Applications/Blender.app/Contents/MacOS/Blender}" ] || { echo "needs Blender, see tools/blender.sh"; return 99; }
@@ -87,7 +88,7 @@ c_whole() { python3 tools/whole-people-check.py; }              # nobody comes o
 c_weeds() { python3 tools/worldgen/weeds.py; }               # no weeds before doors, on steps or in a roadway
 c_merge() { ! git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . && echo "no marks of a conflict"; }
 
-ALL="lint shadow pointers keys menu stars content missions fields timeline people about pressroom voices buildings doors pierce weeds seats words towns places shaders data json art artfiles complete pictures firstmodels first whole python scripts merge"
+ALL="lint shadow pointers keys menu stars content missions fields timeline people about pressroom voices heard buildings doors pierce weeds seats words towns places shaders data json art artfiles complete pictures firstmodels first whole python scripts merge"
 WANTED="${*:-$ALL}"
 for name in $WANTED; do case " $ALL " in *" $name "*) ;; *) echo "There is no check $name. There are: $ALL"; exit 2 ;; esac; done
 BEGAN=$(date +%s)

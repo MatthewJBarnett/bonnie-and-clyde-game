@@ -202,7 +202,7 @@ void FBCNPCLife::Converse(ABCNPCCharacter& Me)
 	if (Speaker == &Me)
 	{
 		const float Long = static_cast<float>(TurnSeconds) * (0.55f + 0.4f * BCAI::Hash01(Draw, 5));
-		Mouth.Murmur(Long);
+		// With the hands only: nothing is heard of it, so the mouth stays shut.
 		// Talk without words: mostly calm, now and then a story to laugh about or a grief.
 		Saying = FBCSaid();
 		const float Kind = BCAI::Hash01(Draw, 6);

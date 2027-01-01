@@ -58,7 +58,7 @@ namespace
 			const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
 			if (!bLoaded || !FJsonSerializer::Deserialize(Reader, Entries))
 			{
-				UE_LOG(LogBC, Warning, TEXT("No recorded lines: %s is missing or broken. People murmur."), *Path);
+				UE_LOG(LogBC, Warning, TEXT("No recorded lines: %s is missing or broken. Nobody is heard."), *Path);
 			}
 			Table.Reserve(Entries.Num());
 			for (const TSharedPtr<FJsonValue>& Value : Entries)

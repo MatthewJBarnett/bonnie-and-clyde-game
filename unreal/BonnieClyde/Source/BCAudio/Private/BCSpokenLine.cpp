@@ -24,11 +24,6 @@ uint32 BCSpokenLine::Hash(const FString& Text)
 	return BCVoiceLines::Hash(Text);
 }
 
-FName BCSpokenLine::GetRecordingName(const FString& Line)
-{
-	return BCVoiceLines::GetName(Line);
-}
-
 float BCSpokenLine::Split(const FString& Line, TArray<FSyllable>& Out)
 {
 	Out.Reset();

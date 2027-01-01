@@ -20,6 +20,7 @@
 #include "BCNPCLife.h"
 #include "BCPair.h"
 #include "BCPeopleSubsystem.h"
+#include "BCLog.h"
 #include "BCPerceptionSubsystem.h"
 #include "BCVoiceLines.h"
 #include "Components/CapsuleComponent.h"
@@ -359,12 +360,16 @@ bool ABCNPCCharacter::SayAs(EBCVoiceRank Rank, const FString& Line)
 	APawn* To = !bScream && GetWorld()->GetTimeSeconds() - AskedAt < 0.5 ? WhoAsked.Get() : nullptr;
 	FString Words = bScream ? FString(TEXT("Aaah!")) : Line;
 	const FBCVoiceLine* Recorded = bScream ? nullptr : BCVoiceLines::FindKind(Words, Kind);
-	if (!Recorded && To && bTown && (Identity.Role == EBCAIRole::Civilian || Identity.Role == EBCAIRole::Clerk))
+	if (!Recorded && To && bTown)
 	{
-		// Whoever is asked is heard: a sentence with a recording instead of one that is only murmured.
+		// Whoever is asked is heard: a sentence with a recording instead of one without.
 		const bool bShort = Speech.To == To || Perception->GetHeat(To) >= 0.5f;
 		TArray<FString> Aloud = bShort ? TArray<FString>{ FString(TEXT("I have to get back to work. Goodbye.")), FString(TEXT("I have to go home and cook supper.")) }
 			: TArray<FString>{ FString(TEXT("Hello. How are you today?")), FString(TEXT("Hello. Can I help you?")) };
+		if (Identity.Faction == EBCAIFaction::Police)
+		{
+			Aloud = { FString(TEXT("Is everything all right here?")) };
+		}
 		Aloud.RemoveAll([Kind](const FString& One) { return !BCVoiceLines::FindKind(One, Kind); });
 		if (!Aloud.IsEmpty())
 		{
@@ -374,9 +379,10 @@ bool ABCNPCCharacter::SayAs(EBCVoiceRank Rank, const FString& Line)
 	}
 	WhoAsked = nullptr;
 	Rank = To ? EBCVoiceRank::Answer : Rank;
-	if (bTown && !Recorded && !bScream && Rank < EBCVoiceRank::Direct)
+	if (bTown && !Recorded && !bScream)
 	{
-		// Nobody has asked, and it could only be murmured.
+		// Nobody murmurs. What has no recording is not said; what has to be said has one (tools/voice-check.mjs --must).
+		UE_LOG(LogBC, Verbose, TEXT("Not said, it is not recorded: %s: %s"), *Kind.ToString(), *Words);
 		return false;
 	}
 	const float Wait = Perception->AskVoice(this, Rank, Words, Recorded ? Recorded->Seconds : bScream ? 1.f : EstimateSeconds(Words));
@@ -384,7 +390,7 @@ bool ABCNPCCharacter::SayAs(EBCVoiceRank Rank, const FString& Line)
 	{
 		return false;
 	}
-	const FName Voice = bScream ? FName(TEXT("scream")) : Kind;
+	const FName Voice = bScream ? FName(TEXT("scream")) : Recorded ? Kind : FName();
 	if (Wait < 0.03f)
 	{
 		Speak(Rank, Words, Voice, To);
@@ -464,7 +470,9 @@ void ABCNPCCharacter::ShowSpeech()
 	// Before the audio hears of it: that knows the true length of a recording, and says so again.
 	const FBCVoiceLine* Recorded = BCVoiceLines::FindKind(Speech.Line, Speech.Voice);
 	const float Lasts = Recorded ? Recorded->Seconds : EstimateSeconds(Speech.Line);
-	SpeakLine(Speech.Line, Lasts);
+	// A mouth that moves without a sound looks like a fault.
+	const bool bAloud = Recorded || Speech.Voice == TEXT("scream");
+	SpeakLine(bAloud ? Speech.Line : FString(), bAloud ? Lasts : 0.f);
 	if (UBCPeopleSubsystem* People = GetWorld()->GetSubsystem<UBCPeopleSubsystem>())
 	{
 		People->NoticeVoice(this, Lasts);
@@ -475,7 +483,7 @@ void ABCNPCCharacter::ShowSpeech()
 	}
 	// Close to the camera the hands follow the words, see BCTalk.h; farther away, or before the new clips are there, one clip does for all.
 	const bool bByWords = bSeenNear && Life.IsValid() && FBCNPCLife::Has(FBCNPCLife::Gestures) && FindClip(TEXT("say_open"));
-	if (!bByWords && Behavior != EBCAIBehavior::Combat && FindClip(TEXT("talk")) && ActionClipUntil < GetWorld()->GetTimeSeconds())
+	if (bAloud && !bByWords && Behavior != EBCAIBehavior::Combat && FindClip(TEXT("talk")) && ActionClipUntil < GetWorld()->GetTimeSeconds())
 	{
 		ActionClip = TEXT("talk");
 		bActionWholeBody = false;

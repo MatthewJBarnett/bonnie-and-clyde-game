@@ -186,7 +186,8 @@ private:
 	void UpdateStory(float DeltaTime);
 	/** Where to put the voice of the story, so that it is where the speaker is and can still be understood. */
 	FVector PlaceStory(const AActor& Speaker) const;
-	void Murmur(AActor* Speaker, const FString& Line, FName SpeakerId, float Seconds);
+	/** A recorded line of somebody who stands in the world. False: not now, not here or not imported. */
+	bool SpeakRecorded(AActor* Speaker, const FString& Line, const FBCVoiceLine& Recorded, FName Who, bool bToMe);
 	/** The lips, and the heads of people beside them. An empty line shuts the mouth. */
 	void MoveMouth(AActor* Speaker, const FString& Line, float Seconds) const;
 	USoundBase* FindRecording(FName Name) const;
@@ -234,9 +235,8 @@ private:
 		/** World time. */
 		double Start = 0.0;
 		float Seconds = 0.f;
-		/** Null: murmured. Lives as long as the program. */
+		/** Null: not recorded, only written. Lives as long as the program. */
 		const FBCVoiceLine* Line = nullptr;
-		bool bFromSomebody = false;
 		bool bWaits = false;
 		bool bOn = false;
 	};
@@ -249,6 +249,7 @@ private:
 		/** Keeps the sound until it has been said. */
 		TSharedPtr<FStreamableHandle> Loaded;
 		const FBCVoiceLine* Line = nullptr;
+		FString Words;
 		/** World time. */
 		double Start = 0.0;
 		bool bWaits = true;
@@ -285,7 +286,6 @@ private:
 	TArray<FPending> Pending;
 	TMap<int32, FLoop> Loops;
 	TMap<FName, FRunning> Running;
-	TMap<uint32, double> SpeakingUntil;
 	int32 NextLoop = 1;
 
 	FBCEars Ears;

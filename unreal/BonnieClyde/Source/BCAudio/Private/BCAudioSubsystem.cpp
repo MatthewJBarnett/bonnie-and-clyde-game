@@ -146,15 +146,15 @@ namespace
 		return Names.Contains(First.ToLower());
 	}
 
-	/** Once for each line: somebody only murmurs, and why. */
-	void TellMurmur(const FString& Line, FName Speaker, const TCHAR* Why)
+	/** Once for each line: it is not heard, and why. */
+	void TellSilent(const FString& Line, FName Speaker, const TCHAR* Why)
 	{
 		static TSet<uint32> Told;
 		bool bKnown = false;
 		Told.Add(HashCombine(BCSpokenLine::Hash(Line), GetTypeHash(Speaker)), &bKnown);
 		if (!bKnown)
 		{
-			UE_LOG(LogBCAudio, Warning, TEXT("Murmured, because %s: %s says \"%s\""), Why, *Speaker.ToString(), *Line);
+			UE_LOG(LogBCAudio, Warning, TEXT("Not heard, because %s: %s says \"%s\""), Why, *Speaker.ToString(), *Line);
 		}
 	}
 
@@ -890,39 +890,18 @@ void UBCAudioSubsystem::UpdateLoops()
 
 float UBCAudioSubsystem::Speak(AActor* Speaker, const FString& Line, FName SpeakerId)
 {
-	const float Seconds = BCSpokenLine::GetSeconds(Line);
-	if (!bReady || Line.IsEmpty())
+	// One of the ten, or somebody with a recording of their own. Nobody murmurs: without a recording there is no sound, and the mouth stays shut.
+	const FBCVoiceLine* Recorded = BCVoiceLines::Find(Line, SpeakerId);
+	Recorded = Recorded ? Recorded : BCVoiceLines::FindKind(Line, SpeakerId);
+	if (!Recorded)
 	{
-		return Seconds;
+		TellSilent(Line, SpeakerId, TEXT("it is not recorded"));
 	}
-	if (bStoryVoiced && (Story.bOn || IsMixState(EBCMixState::Cutscene)))
+	else if (SpeakRecorded(Speaker, Line, *Recorded, SpeakerId, false))
 	{
-		// A recorded voice has the word. A murmur beside it would sound like a mistake; the words can still be read.
-		return Seconds;
+		MoveMouth(Speaker, Line, Recorded->Seconds);
 	}
-	const FVector Where = Speaker ? Speaker->GetActorLocation() + FVector(0.0, 0.0, 60.0) : Ears.Location;
-	if (Speaker && GetMetres(Where) > 60.f)
-	{
-		return Seconds;
-	}
-	MoveMouth(Speaker, Line, Seconds);
-	SpeechDuck = FMath::Max(SpeechDuck, Seconds);
-
-	const FName Recording = BCSpokenLine::GetRecordingName(Line);
-	if (const FBCSoundEntry* Entry = Find(Recording))
-	{
-		if (Speaker)
-		{
-			Emit(Recording, Where, 1.f, 1.f, 0.f, Speaker);
-		}
-		else
-		{
-			EmitFlat(Recording);
-		}
-		return Entry->Seconds;
-	}
-	Murmur(Speaker, Line, SpeakerId, Seconds);
-	return Seconds;
+	return Recorded ? Recorded->Seconds : BCSpokenLine::GetSeconds(Line);
 }
 
 void UBCAudioSubsystem::MoveMouth(AActor* Speaker, const FString& Line, float Seconds) const
@@ -945,57 +924,6 @@ void UBCAudioSubsystem::MoveMouth(AActor* Speaker, const FString& Line, float Se
 		People->NoticeVoice(Speaker, Seconds);
 	}
 }
-
-void UBCAudioSubsystem::Murmur(AActor* Speaker, const FString& Line, FName SpeakerId, float Seconds)
-{
-	if (!UBCAudioSettings::Get().bMurmur)
-	{
-		return;
-	}
-	const FVector Where = Speaker ? Speaker->GetActorLocation() + FVector(0.0, 0.0, 60.0) : Ears.Location;
-	// One person says one thing at a time
-	const uint32 Key = Speaker ? Speaker->GetUniqueID() : 0u;
-	const double Now = GetWorld()->GetTimeSeconds();
-	if (SpeakingUntil.FindRef(Key) > Now)
-	{
-		Pending.RemoveAll([Speaker](const FPending& Item) { return Item.bFollow && Item.Follow.Get() == Speaker && Item.Sound.ToString().StartsWith(TEXT("syl_")); });
-	}
-	SpeakingUntil.Add(Key, Now + Seconds);
-	if (SpeakingUntil.Num() > 64)
-	{
-		for (auto It = SpeakingUntil.CreateIterator(); It; ++It)
-		{
-			if (It.Value() < Now)
-			{
-				It.RemoveCurrent();
-			}
-		}
-	}
-
-	const FString Who = SpeakerId.IsNone() ? (Speaker ? Speaker->GetName() : FString(TEXT("narrator"))) : SpeakerId.ToString();
-	const uint32 Hash = BCSpokenLine::Hash(Who);
-	// A voice behind a fence: high and light, and nobody is there.
-	const bool bChild = SpeakerId == TEXT("child");
-	const TCHAR* Kind = bChild || IsFemale(Speaker) ? TEXT("f") : Hash % 5 == 0 ? TEXT("o") : Hash % 4 == 0 ? TEXT("l") : TEXT("m");
-	const float Tone = bChild ? 1.42f : 0.93f + 0.01f * static_cast<float>(Hash % 15);
-	TArray<BCSpokenLine::FSyllable> Syllables;
-	BCSpokenLine::Split(Line, Syllables);
-	for (const BCSpokenLine::FSyllable& Syllable : Syllables)
-	{
-		const FName Sound(*FString::Printf(TEXT("syl_%s_%d"), Kind, Syllable.Vowel));
-		if (Speaker)
-		{
-			// As loud as a recorded voice (measured: 6 dB softer before). Who only murmurs is still somebody who speaks.
-			Emit(Sound, Where, Syllable.Volume * 1.9f, Tone * Syllable.Pitch, Syllable.Time + 0.04f, Speaker);
-		}
-		else
-		{
-			EmitFlat(Sound, Syllable.Volume * 0.7f, Tone * Syllable.Pitch, Syllable.Time + 0.04f);
-		}
-	}
-}
-
-// ---------------------------------------------------------------- the story, recorded
 
 USoundBase* UBCAudioSubsystem::FindRecording(FName Name) const
 {
@@ -1052,11 +980,6 @@ void UBCAudioSubsystem::StopStory()
 		Voice->FadeOut(0.06f, 0.f);
 	}
 	AActor* Speaker = Story.Speaker.Get();
-	if (!Story.Line)
-	{
-		const bool bSomebody = Story.bFromSomebody;
-		Pending.RemoveAll([Speaker, bSomebody](const FPending& Item) { return Item.bFlat != bSomebody && (!bSomebody || Item.Follow.Get() == Speaker) && Item.Sound.ToString().StartsWith(TEXT("syl_")); });
-	}
 	if (IBCCharacterInterface* Character = Cast<IBCCharacterInterface>(Speaker))
 	{
 		Character->SetVoiceLevel(0.f);
@@ -1076,15 +999,14 @@ void UBCAudioSubsystem::SpeakStory(const FBCStoryLine& Line)
 	Story.Line = Line.bVoiced ? BCVoiceLines::Find(Line.Text, Line.SpeakerId) : nullptr;
 	if (Story.Line && !FindRecording(Story.Line->Name))
 	{
-		TellMurmur(Line.Text, Line.SpeakerId, TEXT("its recording is not imported"));
+		TellSilent(Line.Text, Line.SpeakerId, TEXT("its recording is not imported"));
 		Story.Line = nullptr;
 	}
 	else if (!Story.Line)
 	{
-		TellMurmur(Line.Text, Line.SpeakerId, BCVoiceLines::Find(Line.Text, Line.SpeakerId) ? TEXT("another line of this scene is not recorded") : TEXT("it is not recorded"));
+		TellSilent(Line.Text, Line.SpeakerId, TEXT("it is not recorded"));
 	}
 	Story.Speaker = Line.Speaker;
-	Story.bFromSomebody = Line.Speaker != nullptr;
 	Story.SpeakerId = Line.SpeakerId;
 	Story.Text = Line.Text;
 	Story.Seconds = Line.Seconds;
@@ -1110,17 +1032,25 @@ bool UBCAudioSubsystem::SpeakStreet(AActor* Speaker, const FString& Line, FName 
 	const bool bToMe = Answering && Answering->WasSaidTo(Cast<APawn>(Person.Get()));
 	// Whoever is spoken to answers aloud, also while somebody of the job is still talking. A silent mouth looks like a fault.
 	// The others only become quieter for that moment (GetRankVolume); nobody is silenced here.
-	const bool bHushed = bStoryVoiced && IsMixState(EBCMixState::Cutscene);
-	if (!bReady || !Speaker || !Recorded || GetMetres(Speaker->GetActorLocation()) > 60.f || bHushed)
+	if (!Recorded)
 	{
-		// Speak knows what to do with all of these.
+		TellSilent(Line, Kind, TEXT("it is not recorded"));
 		return false;
 	}
-	const FString Short = TEXT("S_") + Recorded->Name.ToString().ToLower();
+	return SpeakRecorded(Speaker, Line, *Recorded, Kind, bToMe);
+}
+
+bool UBCAudioSubsystem::SpeakRecorded(AActor* Speaker, const FString& Line, const FBCVoiceLine& Recorded, FName Who, bool bToMe)
+{
+	if (!bReady || !Speaker || GetMetres(Speaker->GetActorLocation()) > 60.f || IsMixState(EBCMixState::Cutscene))
+	{
+		return false;
+	}
+	const FString Short = TEXT("S_") + Recorded.Name.ToString().ToLower();
 	const FString Package = TEXT("/Game/Generated/Audio/Voices/") + Short;
 	if (!FPackageName::DoesPackageExist(Package))
 	{
-		TellMurmur(Line, Kind, TEXT("its recording is not imported"));
+		TellSilent(Line, Who, TEXT("its recording is not imported"));
 		return false;
 	}
 	// One person says one thing at a time.
@@ -1135,15 +1065,15 @@ bool UBCAudioSubsystem::SpeakStreet(AActor* Speaker, const FString& Line, FName 
 			Street.RemoveAt(Index);
 		}
 	}
-	Pending.RemoveAll([Speaker](const FPending& Item) { return Item.bFollow && Item.Follow.Get() == Speaker && Item.Sound.ToString().StartsWith(TEXT("syl_")); });
 	FStreet& Said = Street.AddDefaulted_GetRef();
 	Said.Speaker = Speaker;
-	Said.Line = Recorded;
+	Said.Line = &Recorded;
+	Said.Words = Line;
 	Said.Tone = GetToneOf(*Speaker);
 	Said.Start = GetWorld()->GetTimeSeconds();
 	Said.bToMe = bToMe;
 	Said.Loaded = UAssetManager::GetStreamableManager().RequestAsyncLoad(FSoftObjectPath(Package + TEXT(".") + Short));
-	SpeechDuck = FMath::Max(SpeechDuck, Recorded->Seconds);
+	SpeechDuck = FMath::Max(SpeechDuck, Recorded.Seconds);
 	return true;
 }
 
@@ -1201,7 +1131,7 @@ void UBCAudioSubsystem::UpdateStreet()
 				Said.Voice = New;
 				if (New->IsPlaying())
 				{
-					NoteHeard(Speaker, Someone ? Someone->GetLastLine() : FString(), Mouth);
+					NoteHeard(Speaker, Said.Words, Mouth);
 				}
 			}
 		}
@@ -1222,8 +1152,8 @@ FVector UBCAudioSubsystem::PlaceStory(const AActor& Speaker) const
 	const AActor* Ride = Someone ? Someone->GetSeat().Vehicle.Get() : Speaker.GetAttachParentActor();
 	const bool bSameCar = Ride && Ride == Vehicle.Get();
 	// A film has its microphone at the actors and not at the camera. In the same car nobody is behind a window. And what the story says is never quite out of hearing.
-	// Ten metres are 6 dB. At the 22 of before a task was 17 dB softer than the same person beside you, and nobody understood it.
-	const double Longest = bSameCar ? 130.0 : IsMixState(EBCMixState::Cutscene) ? 450.0 : 1000.0;
+	// Four metres are the full level of the shape "small": nobody is softer than anybody else, in a picture or in a talk about a job, wherever the camera hangs. Only the direction is theirs.
+	const double Longest = bSameCar ? 130.0 : 390.0;
 	const FVector Way = Mouth - Ears.Location;
 	return Place(Ears.Location + Way.GetClampedToMaxSize(Longest));
 }
@@ -1246,12 +1176,12 @@ void UBCAudioSubsystem::UpdateStory(float DeltaTime)
 				Story.Voice = Voice;
 			}
 		}
-		else if (From < 0.5f)
+		if (Story.Line)
 		{
-			Murmur(Speaker, Story.Text, Story.SpeakerId, Story.Seconds);
+			// Without a recording the words are only written: no mouth moves without a sound.
+			MoveMouth(Speaker, Story.Text, Story.Seconds - From);
+			SpeechDuck = FMath::Max(SpeechDuck, Story.Seconds - From);
 		}
-		MoveMouth(Speaker, Story.Text, Story.Seconds - From);
-		SpeechDuck = FMath::Max(SpeechDuck, Story.Seconds - From);
 	}
 	const bool bHeard = Story.bOn && !Story.bWaits && Story.Line;
 	StoryHush = FMath::FInterpConstantTo(StoryHush, bHeard ? 1.f : 0.f, DeltaTime, bHeard ? 7.f : 2.5f);
@@ -1306,7 +1236,8 @@ void UBCAudioSubsystem::OnSpeech(const FBCEvent& Event)
 		}
 		if (!Kind.IsNone() && !SpeakStreet(Speaker, Someone->GetLastLine(), Kind))
 		{
-			Speak(Speaker, Someone->GetLastLine(), Someone->GetPersonId());
+			// Nothing is heard, so the mouth shuts again (ABCNPCCharacter::ShowSpeech has opened it).
+			MoveMouth(Speaker, FString(), 0.f);
 		}
 	}
 	else if (Speaker)
@@ -1770,17 +1701,6 @@ void UBCAudioSubsystem::OnMission(const FBCEvent& Event)
 		{
 			PlaySting(Event.Name == TEXT("start") ? FName(TEXT("chapter")) : Event.Name);
 		}
-	}
-	else if (Tag == TEXT("BC.Event.MissionFX.Line"))
-	{
-		// Only the length is known here, so the murmur is made for a line of that length
-		const int32 Words = FMath::Clamp(FMath::RoundToInt32(Event.Amount * 2.6f), 1, 60);
-		FString Line;
-		for (int32 Word = 0; Word < Words; ++Word)
-		{
-			Line += Word % 7 == 6 ? TEXT("along, ") : Word % 3 == 0 ? TEXT("over ") : Word % 3 == 1 ? TEXT("the ") : TEXT("road ");
-		}
-		Speak(Event.Instigator, Line, Event.Name);
 	}
 	else if (Tag == TEXT("BC.Event.MissionFX.Flash"))
 	{

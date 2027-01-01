@@ -56,7 +56,7 @@ struct FBCStoryLine
 	AActor* Speaker = nullptr;
 	FName SpeakerId;
 	FString Text;
-	/** The server has given it the length of its recording. False: murmured, even if there is a recording, because others in this scene have none. */
+	/** The server has given it the length of its recording. False: there is none, and it is only written. */
 	bool bVoiced = false;
 	/** Seconds since it began, by the server's clock; negative: that long until it begins. */
 	float Into = 0.f;
@@ -97,7 +97,7 @@ public:
 	virtual void SetLoop(int32 Handle, float Volume, float Pitch) PURE_VIRTUAL(UBCAudioServiceBase::SetLoop, );
 	virtual void StopLoop(int32 Handle, float FadeSeconds = 0.2f) PURE_VIRTUAL(UBCAudioServiceBase::StopLoop, );
 
-	/** Somebody says a line: the recording when there is one, otherwise murmured speech of the right length. Moves the mouth. Returns the seconds it takes. */
+	/** Somebody says a line: the recording, and the mouth moves with it. Without one nothing is heard and no mouth moves. Returns the seconds it takes, or would take to read. */
 	virtual float Speak(AActor* Speaker, const FString& Line, FName SpeakerId = NAME_None) PURE_VIRTUAL(UBCAudioServiceBase::Speak, return 0.f;);
 
 	/** A line of the story. One at a time: it stops the one before, and bystanders do not murmur into a recording. */

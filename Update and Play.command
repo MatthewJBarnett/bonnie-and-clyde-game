@@ -313,7 +313,7 @@ update() {
 	fi
 	date > "$GAME/Saved/BCImport/taking"
 	if ! take "$new"; then
-		if old_game; then say "The new files could not be put in place, so I start the version from before."; bash "Play Grapevine.command"; fi
+		if old_game; then say "The new files could not be put in place, so only the older version can be played for now."; bash "Play Grapevine.command"; fi
 		finish "Nothing of yours is lost; please tell Claude: \"Update and Play stopped at the files\"." 1
 	fi
 	rm -f "$GAME/Saved/BCImport/taking"
@@ -340,7 +340,7 @@ work() {
 # The version that ran before, complete, and no build beside it.
 play_before() {
 	old_game || return 0
-	say "$1 I start the version from before."
+	say "$1 You can play the older version until then."
 	if [ -n "${2:-}" ] && go_back; then :; fi
 	bash "Play Grapevine.command"
 }
@@ -384,7 +384,7 @@ build() {
 	fi
 	if [ "$result" = 2 ]; then
 		grep '^MISSING' "$GAME/$LOG" | sed 's/^MISSING  /This Mac still needs: /; s/ Or paste: .*$//'
-		old_game && echo "Until then Play Grapevine.command starts the version from before."
+		old_game && echo "Until then you can play the older version with Play Grapevine.command."
 		finish "Please add that, and then double-click this file again." 2
 	fi
 	if [ "$result" = 3 ]; then

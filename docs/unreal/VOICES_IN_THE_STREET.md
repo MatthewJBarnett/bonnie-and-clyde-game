@@ -46,6 +46,8 @@ The principle behind M8, M9 and M15 of `PLAYTEST.md`: what happens is heard, as 
 
 `Scripts/check_next.sh heard` puts ten people around the player, lets seven of these events happen and counts the voices that are really played (`GetHeard`), of how many people, how soon, whether a line came twice and whether two began together. Every voice is in `Saved/CheckNext/heard.txt`. Not in it: cars coming at people (`runover`), sirens, arrests, fists, being followed.
 
-## Missing recordings
+## Nobody murmurs
 
-`assets-src/audio/sixth-lines.mjs`, not released. Until a line is recorded, the nearest recorded one is said, or nothing.
+- A line without a recording makes no sound and moves no mouth. In the street another recorded line that fits is taken; if there is none, nothing is said.
+- A line of a scene, a talk or a job must have a recording. `node tools/voice-check.mjs --must` (also `tools/all-checks.sh heard`) fails when one is missing, and when the people of one kind have nothing at all to say at a moment that needs a voice. It also names what the ten still need.
+- In scenes and talks every voice is equally loud: it comes from the direction of the speaker and never from farther than four metres, whatever stands between, wherever the camera is (`PlaceStory`).

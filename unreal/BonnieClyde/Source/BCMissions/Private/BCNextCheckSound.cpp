@@ -1312,7 +1312,7 @@ void FBCNextCheck::Judge(const BCSoundCheck::FTake& Take)
 		const FBCVoiceLine* Line = BCVoiceLines::Find(TalkLine, SoundBy);
 		if (!bSoundVoiced || !Line)
 		{
-			Hear(FString::Printf(TEXT("talk: \"%s\" is not recorded, Knuckles murmurs"), *TalkLine), false);
+			Hear(FString::Printf(TEXT("talk: \"%s\" is not recorded, Knuckles is silent"), *TalkLine), false);
 		}
 		else
 		{

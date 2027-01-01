@@ -190,7 +190,7 @@ void UBCUISubsystem::DropOrphans(float DeltaTime)
 	// A long frame is no silence.
 	const float Step = FMath::Min(DeltaTime, 0.1f);
 
-	BlackUnasked = FadeTarget > 0.5f && Hiders.IsEmpty() && Curtain <= 0.f && !bPreparing ? BlackUnasked + Step : 0.f;
+	BlackUnasked = FadeTarget > 0.5f && Hiders.IsEmpty() && Curtain <= 0.f && !bPreparing && !bMending ? BlackUnasked + Step : 0.f;
 	if (BlackUnasked > 1.f)
 	{
 		UE_LOG(LogBC, Warning, TEXT("UI: taken away: a black screen that nobody asks for any more."));

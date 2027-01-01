@@ -275,6 +275,18 @@ void ABCEnvironmentRig::LoadAssets()
 	FrontMaterial = LoadGenerated<UMaterialInterface>(TEXT("M_Front"));
 	HazeMaterial = LoadGenerated<UMaterialInterface>(TEXT("M_HeatHaze"));
 
+#if WITH_EDITOR
+	// Played from the project a material may still lack shaders. Until they are made the engine draws its grey squares instead, and squares are no sky: it then writes a warning across
+	// the whole of it. Waited for here, before anybody sees it.
+	for (const TCHAR* Name : { TEXT("M_Sky"), TEXT("M_Stars") })
+	{
+		if (UMaterialInterface* Material = LoadGenerated<UMaterialInterface>(Name); Material && !Material->IsComplete())
+		{
+			UE_LOG(LogBC, Log, TEXT("Environment: the shaders of %s are missing and are made now"), Name);
+			Material->EnsureIsComplete();
+		}
+	}
+#endif
 	UStaticMesh* Sphere = Cast<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Sphere.Sphere")).TryLoad());
 	UStaticMesh* Cube = Cast<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Cube.Cube")).TryLoad());
 	UStaticMesh* Cylinder = Cast<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Cylinder.Cylinder")).TryLoad());

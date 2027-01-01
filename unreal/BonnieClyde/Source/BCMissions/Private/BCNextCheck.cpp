@@ -178,6 +178,10 @@ double FBCNextCheck::LimitOf(FName Step)
 	{
 		return 420.0;
 	}
+	if (Step == TEXT("scenes"))
+	{
+		return 480.0;
+	}
 	if (Step == TEXT("heard"))
 	{
 		return 200.0;
@@ -240,6 +244,7 @@ bool FBCNextCheck::Tick()
 		Part = 0;
 		Count = 0;
 		TalkFaults.Reset();
+		TalkTimes = 0;
 		Asked.Reset();
 		Clerk = nullptr;
 		for (double& One : Measured)
@@ -413,6 +418,10 @@ FBCNextCheck::EResult FBCNextCheck::Run(FName Step)
 	if (Step == TEXT("job2"))
 	{
 		return JobTwo();
+	}
+	if (Step == TEXT("scenes"))
+	{
+		return Scenes();
 	}
 	if (Step == TEXT("jack"))
 	{

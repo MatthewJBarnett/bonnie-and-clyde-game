@@ -1,0 +1,552 @@
+{
+ "released": true,
+ "note": "The ten when they lie wounded, are helped up or are known by their face: 78 recordings, 1819 characters. tools/voice-check.mjs --must names what is still missing",
+ "lines": [
+  {
+   "file": "vo_01fe052b_clyde.wav",
+   "kind": "clyde",
+   "who": "clyde",
+   "text": "I'm hit! Over here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_01fe052b_bonnie.wav",
+   "kind": "bonnie",
+   "who": "bonnie",
+   "text": "I'm hit! Over here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_01fe052b_buck.wav",
+   "kind": "buck",
+   "who": "buck",
+   "text": "I'm hit! Over here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_01fe052b_blanche.wav",
+   "kind": "blanche",
+   "who": "blanche",
+   "text": "I'm hit! Over here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_01fe052b_dillinger.wav",
+   "kind": "dillinger",
+   "who": "dillinger",
+   "text": "I'm hit! Over here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_01fe052b_floyd.wav",
+   "kind": "floyd",
+   "who": "floyd",
+   "text": "I'm hit! Over here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_01fe052b_nelson.wav",
+   "kind": "nelson",
+   "who": "nelson",
+   "text": "I'm hit! Over here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_01fe052b_kelly.wav",
+   "kind": "kelly",
+   "who": "kelly",
+   "text": "I'm hit! Over here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_01fe052b_ma_barker.wav",
+   "kind": "ma_barker",
+   "who": "ma_barker",
+   "text": "I'm hit! Over here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_01fe052b_st_clair.wav",
+   "kind": "st_clair",
+   "who": "st_clair",
+   "text": "I'm hit! Over here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_6318a489_clyde.wav",
+   "kind": "clyde",
+   "who": "clyde",
+   "text": "Don't leave me here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_6318a489_bonnie.wav",
+   "kind": "bonnie",
+   "who": "bonnie",
+   "text": "Don't leave me here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_6318a489_buck.wav",
+   "kind": "buck",
+   "who": "buck",
+   "text": "Don't leave me here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_6318a489_blanche.wav",
+   "kind": "blanche",
+   "who": "blanche",
+   "text": "Don't leave me here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_6318a489_dillinger.wav",
+   "kind": "dillinger",
+   "who": "dillinger",
+   "text": "Don't leave me here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_6318a489_floyd.wav",
+   "kind": "floyd",
+   "who": "floyd",
+   "text": "Don't leave me here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_6318a489_nelson.wav",
+   "kind": "nelson",
+   "who": "nelson",
+   "text": "Don't leave me here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_6318a489_kelly.wav",
+   "kind": "kelly",
+   "who": "kelly",
+   "text": "Don't leave me here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_6318a489_ma_barker.wav",
+   "kind": "ma_barker",
+   "who": "ma_barker",
+   "text": "Don't leave me here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_6318a489_st_clair.wav",
+   "kind": "st_clair",
+   "who": "st_clair",
+   "text": "Don't leave me here!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_bf5b802a_clyde.wav",
+   "kind": "clyde",
+   "who": "clyde",
+   "text": "Get me up, I can still go!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_bf5b802a_bonnie.wav",
+   "kind": "bonnie",
+   "who": "bonnie",
+   "text": "Get me up, I can still go!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_bf5b802a_buck.wav",
+   "kind": "buck",
+   "who": "buck",
+   "text": "Get me up, I can still go!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_bf5b802a_blanche.wav",
+   "kind": "blanche",
+   "who": "blanche",
+   "text": "Get me up, I can still go!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_bf5b802a_dillinger.wav",
+   "kind": "dillinger",
+   "who": "dillinger",
+   "text": "Get me up, I can still go!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_bf5b802a_floyd.wav",
+   "kind": "floyd",
+   "who": "floyd",
+   "text": "Get me up, I can still go!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_bf5b802a_nelson.wav",
+   "kind": "nelson",
+   "who": "nelson",
+   "text": "Get me up, I can still go!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_bf5b802a_kelly.wav",
+   "kind": "kelly",
+   "who": "kelly",
+   "text": "Get me up, I can still go!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_bf5b802a_ma_barker.wav",
+   "kind": "ma_barker",
+   "who": "ma_barker",
+   "text": "Get me up, I can still go!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_bf5b802a_st_clair.wav",
+   "kind": "st_clair",
+   "who": "st_clair",
+   "text": "Get me up, I can still go!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_09f14e3a_clyde.wav",
+   "kind": "clyde",
+   "who": "clyde",
+   "text": "I'm bleeding bad!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_09f14e3a_bonnie.wav",
+   "kind": "bonnie",
+   "who": "bonnie",
+   "text": "I'm bleeding bad!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_09f14e3a_buck.wav",
+   "kind": "buck",
+   "who": "buck",
+   "text": "I'm bleeding bad!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_09f14e3a_blanche.wav",
+   "kind": "blanche",
+   "who": "blanche",
+   "text": "I'm bleeding bad!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_09f14e3a_dillinger.wav",
+   "kind": "dillinger",
+   "who": "dillinger",
+   "text": "I'm bleeding bad!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_09f14e3a_floyd.wav",
+   "kind": "floyd",
+   "who": "floyd",
+   "text": "I'm bleeding bad!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_09f14e3a_nelson.wav",
+   "kind": "nelson",
+   "who": "nelson",
+   "text": "I'm bleeding bad!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_09f14e3a_kelly.wav",
+   "kind": "kelly",
+   "who": "kelly",
+   "text": "I'm bleeding bad!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_09f14e3a_ma_barker.wav",
+   "kind": "ma_barker",
+   "who": "ma_barker",
+   "text": "I'm bleeding bad!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_09f14e3a_st_clair.wav",
+   "kind": "st_clair",
+   "who": "st_clair",
+   "text": "I'm bleeding bad!",
+   "how": "wounded on the ground, calls a friend"
+  },
+  {
+   "file": "vo_f4ef99e7_clyde.wav",
+   "kind": "clyde",
+   "who": "clyde",
+   "text": "There! Over there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_f4ef99e7_bonnie.wav",
+   "kind": "bonnie",
+   "who": "bonnie",
+   "text": "There! Over there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_f4ef99e7_buck.wav",
+   "kind": "buck",
+   "who": "buck",
+   "text": "There! Over there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_f4ef99e7_blanche.wav",
+   "kind": "blanche",
+   "who": "blanche",
+   "text": "There! Over there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_f4ef99e7_dillinger.wav",
+   "kind": "dillinger",
+   "who": "dillinger",
+   "text": "There! Over there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_f4ef99e7_floyd.wav",
+   "kind": "floyd",
+   "who": "floyd",
+   "text": "There! Over there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_f4ef99e7_nelson.wav",
+   "kind": "nelson",
+   "who": "nelson",
+   "text": "There! Over there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_f4ef99e7_kelly.wav",
+   "kind": "kelly",
+   "who": "kelly",
+   "text": "There! Over there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_f4ef99e7_ma_barker.wav",
+   "kind": "ma_barker",
+   "who": "ma_barker",
+   "text": "There! Over there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_f4ef99e7_st_clair.wav",
+   "kind": "st_clair",
+   "who": "st_clair",
+   "text": "There! Over there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_0bdef16d_clyde.wav",
+   "kind": "clyde",
+   "who": "clyde",
+   "text": "That one! Watch him!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_0bdef16d_bonnie.wav",
+   "kind": "bonnie",
+   "who": "bonnie",
+   "text": "That one! Watch him!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_0bdef16d_buck.wav",
+   "kind": "buck",
+   "who": "buck",
+   "text": "That one! Watch him!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_0bdef16d_blanche.wav",
+   "kind": "blanche",
+   "who": "blanche",
+   "text": "That one! Watch him!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_0bdef16d_dillinger.wav",
+   "kind": "dillinger",
+   "who": "dillinger",
+   "text": "That one! Watch him!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_0bdef16d_floyd.wav",
+   "kind": "floyd",
+   "who": "floyd",
+   "text": "That one! Watch him!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_0bdef16d_nelson.wav",
+   "kind": "nelson",
+   "who": "nelson",
+   "text": "That one! Watch him!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_0bdef16d_kelly.wav",
+   "kind": "kelly",
+   "who": "kelly",
+   "text": "That one! Watch him!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_0bdef16d_ma_barker.wav",
+   "kind": "ma_barker",
+   "who": "ma_barker",
+   "text": "That one! Watch him!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_0bdef16d_st_clair.wav",
+   "kind": "st_clair",
+   "who": "st_clair",
+   "text": "That one! Watch him!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_4d2c1cd7_clyde.wav",
+   "kind": "clyde",
+   "who": "clyde",
+   "text": "Look out, there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_4d2c1cd7_bonnie.wav",
+   "kind": "bonnie",
+   "who": "bonnie",
+   "text": "Look out, there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_4d2c1cd7_buck.wav",
+   "kind": "buck",
+   "who": "buck",
+   "text": "Look out, there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_4d2c1cd7_blanche.wav",
+   "kind": "blanche",
+   "who": "blanche",
+   "text": "Look out, there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_4d2c1cd7_dillinger.wav",
+   "kind": "dillinger",
+   "who": "dillinger",
+   "text": "Look out, there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_4d2c1cd7_floyd.wav",
+   "kind": "floyd",
+   "who": "floyd",
+   "text": "Look out, there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_4d2c1cd7_nelson.wav",
+   "kind": "nelson",
+   "who": "nelson",
+   "text": "Look out, there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_4d2c1cd7_kelly.wav",
+   "kind": "kelly",
+   "who": "kelly",
+   "text": "Look out, there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_4d2c1cd7_ma_barker.wav",
+   "kind": "ma_barker",
+   "who": "ma_barker",
+   "text": "Look out, there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_4d2c1cd7_st_clair.wav",
+   "kind": "st_clair",
+   "who": "st_clair",
+   "text": "Look out, there!",
+   "how": "wounded, shows a friend where the danger is"
+  },
+  {
+   "file": "vo_c0ec5522_bonnie.wav",
+   "kind": "bonnie",
+   "who": "bonnie",
+   "text": "Thank you, honey. I thought that was the end of me.",
+   "how": "helped up again"
+  },
+  {
+   "file": "vo_0d54c2c1_buck.wav",
+   "kind": "buck",
+   "who": "buck",
+   "text": "Thanks, buddy. I'm all right. Don't tell Blanche how bad it was.",
+   "how": "helped up again"
+  },
+  {
+   "file": "vo_b4c78b66_floyd.wav",
+   "kind": "floyd",
+   "who": "floyd",
+   "text": "Thank you, neighbor. I was thinking about my boy just then.",
+   "how": "helped up again"
+  },
+  {
+   "file": "vo_6fae1cb2_floyd.wav",
+   "kind": "floyd",
+   "who": "floyd",
+   "text": "Yes, sir, I'm Charley Floyd. I won't give you any trouble.",
+   "how": "somebody knows his face"
+  },
+  {
+   "file": "vo_3d6f1108_nelson.wav",
+   "kind": "nelson",
+   "who": "nelson",
+   "text": "My name's George Nelson! Don't you ever call me \"Baby Face\"!",
+   "how": "somebody knows his face"
+  },
+  {
+   "file": "vo_4e92b7d8_kelly.wav",
+   "kind": "kelly",
+   "who": "kelly",
+   "text": "Thanks, pal. You can tell people that I fought to the end.",
+   "how": "helped up again"
+  },
+  {
+   "file": "vo_15bbd10d_st_clair.wav",
+   "kind": "st_clair",
+   "who": "st_clair",
+   "text": "Thank you. I will not forget that you came back for me.",
+   "how": "helped up again"
+  },
+  {
+   "file": "vo_37fed30b_st_clair.wav",
+   "kind": "st_clair",
+   "who": "st_clair",
+   "text": "Yes, I am Stephanie St. Clair. You may call me Madame.",
+   "how": "somebody knows her face"
+  }
+ ]
+}

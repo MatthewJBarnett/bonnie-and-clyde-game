@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 
-/** Lines of text as sound: the name of their recording, or syllables to murmur. */
+/** Lines of text as sound: the name of their recording, and how long it takes to say them. */
 namespace BCSpokenLine
 {
 	struct FSyllable
@@ -16,8 +16,6 @@ namespace BCSpokenLine
 
 	/** FNV-1a over UTF-8, the same as assets-src/audio/line-id.mjs. */
 	uint32 Hash(const FString& Text);
-	/** vo_ and eight hex digits. */
-	FName GetRecordingName(const FString& Line);
 	/** Returns the seconds it takes. */
 	float Split(const FString& Line, TArray<FSyllable>& Out);
 	float GetSeconds(const FString& Line);
